@@ -20,6 +20,8 @@
 
 /* verilator lint_off WIDTH */
 
+`include "prim_assert.sv"
+
 module cva6_shared_tlb #(
     parameter config_pkg::cva6_cfg_t CVA6Cfg = config_pkg::cva6_cfg_empty,
     parameter type pte_cva6_t = logic,
@@ -71,8 +73,13 @@ module cva6_shared_tlb #(
     output logic itlb_req_o,
 
     // Update shared TLB in case of miss
-    input tlb_update_cva6_t shared_tlb_update_i
+    input tlb_update_cva6_t shared_tlb_update_i,
 
+    // RAM config ports
+    input  prim_ram_1p_pkg::ram_1p_cfg_t     [SHARED_TLB_WAYS-1:0]
+                                             [top_pkg::CVA6TlbTagNumCuts-1:0] tag_cut_cfg_i,
+    output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [SHARED_TLB_WAYS-1:0]
+                                             [top_pkg::CVA6TlbTagNumCuts-1:0] tag_cut_cfg_rsp_o
 );
 
   function logic [SHARED_TLB_WAYS-1:0] shared_tlb_way_bin2oh(input logic [$clog2(SHARED_TLB_WAYS
@@ -527,8 +534,16 @@ module cva6_shared_tlb #(
           .wdata_i(tag_wr_data),
           .be_i   ('1),
           .ruser_o(),
-          .rdata_o(tag_rd_data[i])
+          .rdata_o(tag_rd_data[i]),
+
+          .cut_cfg_i         (tag_cut_cfg_i[i]),
+          .cut_cfg_rsp_o     (tag_cut_cfg_rsp_o[i]),
+          .cut_user_cfg_i    ('0),  // No user field for this tag RAM
+          .cut_user_cfg_rsp_o( )
       );
+
+      // Check that the number of cuts in top_pkg is correct
+      `ASSERT_INIT(CVA6TlbTagNumCuts_A, (($bits(shared_tag_t)+63)/64) == top_pkg::CVA6TlbTagNumCuts)
 
       assign shared_tag_rd[i] = shared_tag_t'(tag_rd_data[i]);
 
@@ -547,10 +562,19 @@ module cva6_shared_tlb #(
             .wdata_i(pte_wr_data[a]),
             .be_i   ('1),
             .ruser_o(),
-            .rdata_o(pte_rd_data[i][a])
+            .rdata_o(pte_rd_data[i][a]),
+
+            // Disconnected because CVA6 in Mocha does not have PTE RAM
+            .cut_cfg_i         ('{default: prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT}),
+            .cut_cfg_rsp_o     ( ),
+            .cut_user_cfg_i    ('{default: prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT}),
+            .cut_user_cfg_rsp_o( )
         );
         assign pte[i][a] = pte_cva6_t'(pte_rd_data[i][a]);
       end
+
+      // Check that CVA6 in Mocha does not have PTE RAM
+      `ASSERT_INIT(CVA6TlbNoPteRam_A, HYP_EXT == 0)
     end else begin
       assign shared_tag_rd[i] = '0;
     end
