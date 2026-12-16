@@ -175,13 +175,7 @@ module load_store_unit
     // RVFI information - RVFI
     output lsu_ctrl_t                    rvfi_lsu_ctrl_o,
     // RVFI information - RVFI
-    output logic      [CVA6Cfg.PLEN-1:0] rvfi_mem_paddr_o,
-
-    // RAM config ports
-    input  prim_ram_1p_pkg::ram_1p_cfg_t     [top_pkg::CVA6TlbWays-1:0]
-                                             [top_pkg::CVA6TlbTagNumCuts-1:0] tlb_tag_cut_cfg_i,
-    output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [top_pkg::CVA6TlbWays-1:0]
-                                             [top_pkg::CVA6TlbTagNumCuts-1:0] tlb_tag_cut_cfg_rsp_o
+    output logic      [CVA6Cfg.PLEN-1:0] rvfi_mem_paddr_o
 );
 
   // data is misaligned
@@ -361,10 +355,7 @@ module load_store_unit
         .req_port_o(dcache_req_ports_o[0]),
 
         .pmpcfg_i,
-        .pmpaddr_i,
-
-        .tlb_tag_cut_cfg_i,
-        .tlb_tag_cut_cfg_rsp_o
+        .pmpaddr_i
     );
     assign tval_vaddr = mmu_exception.tval;
   end else begin : gen_no_mmu

@@ -375,10 +375,6 @@ module cva6
                                          [(CVA6Cfg.ICACHE_LINE_WIDTH+63)/64-1:0]        icache_data_cut_cfg_i,
     output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [CVA6Cfg.ICACHE_SET_ASSOC-1:0]
                                              [(CVA6Cfg.ICACHE_LINE_WIDTH+63)/64-1:0]    icache_data_cut_cfg_rsp_o,
-    input  prim_ram_1p_pkg::ram_1p_cfg_t     [top_pkg::CVA6TlbWays-1:0]
-                                             [top_pkg::CVA6TlbTagNumCuts-1:0]           tlb_tag_cut_cfg_i,
-    output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [top_pkg::CVA6TlbWays-1:0]
-                                             [top_pkg::CVA6TlbTagNumCuts-1:0]           tlb_tag_cut_cfg_rsp_o,
     input  prim_ram_1p_pkg::ram_1p_cfg_t     [CVA6Cfg.DCACHE_SET_ASSOC-1:0]             dcache_dir_cfg_i,
     output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [CVA6Cfg.DCACHE_SET_ASSOC-1:0]             dcache_dir_cfg_rsp_o,
     input  prim_ram_1p_pkg::ram_1p_cfg_t     [CVA6Cfg.DCACHE_SET_ASSOC-1:0]             dcache_dir_user_cfg_i,
@@ -1200,10 +1196,7 @@ module cva6
       .pmpaddr_i               (pmpaddr),
       //RVFI
       .rvfi_lsu_ctrl_o         (rvfi_lsu_ctrl),
-      .rvfi_mem_paddr_o        (rvfi_mem_paddr),
-      // RAM config ports
-      .tlb_tag_cut_cfg_i       (tlb_tag_cut_cfg_i),
-      .tlb_tag_cut_cfg_rsp_o   (tlb_tag_cut_cfg_rsp_o)
+      .rvfi_mem_paddr_o        (rvfi_mem_paddr)
   );
 
   // ---------
