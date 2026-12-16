@@ -21,7 +21,6 @@
 //              This module is an merge of the MMU Sv39 developed
 //              by Florian Zaruba, the MMU Sv32 developed by Sebastien Jacq and the MMU Sv39x4 developed by Bruno Sá.
 
-`include "prim_assert.sv"
 
 module cva6_mmu
   import ariane_pkg::*;
@@ -107,13 +106,7 @@ module cva6_mmu
     // PMP
 
     input riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0]                   pmpcfg_i,
-    input logic           [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr_i,
-
-    // RAM config ports
-    input  prim_ram_1p_pkg::ram_1p_cfg_t     [top_pkg::CVA6TlbWays-1:0]
-                                             [top_pkg::CVA6TlbTagNumCuts-1:0] tlb_tag_cut_cfg_i,
-    output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [top_pkg::CVA6TlbWays-1:0]
-                                             [top_pkg::CVA6TlbTagNumCuts-1:0] tlb_tag_cut_cfg_rsp_o
+    input logic           [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr_i
 );
 
   // memory management, pte for cva6
@@ -307,14 +300,8 @@ module cva6_mmu
 
       .itlb_req_o         (itlb_req),
       // to update shared tlb
-      .shared_tlb_update_i(update_shared_tlb),
-
-      .tag_cut_cfg_i    (tlb_tag_cut_cfg_i),
-      .tag_cut_cfg_rsp_o(tlb_tag_cut_cfg_rsp_o)
+      .shared_tlb_update_i(update_shared_tlb)
   );
-
-  // Check that the number of TLB ways hard-coded for i_shared_tlb matches that in top_pkg
-  `ASSERT_INIT(CVA6TlbWays_A, top_pkg::CVA6TlbWays == 2)
 
   cva6_ptw #(
       .CVA6Cfg          (CVA6Cfg),
