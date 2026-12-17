@@ -497,7 +497,8 @@ module cva6_icache
 
         .cut_cfg_i         (tag_cut_cfg_i[i]),
         .cut_cfg_rsp_o     (tag_cut_cfg_rsp_o[i]),
-        .cut_user_cfg_i    (prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT), // No user field for this tag RAM
+        // No user field for this tag RAM
+        .cut_user_cfg_i    ('{default: prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT}),
         .cut_user_cfg_rsp_o( )
     );
 
@@ -526,7 +527,8 @@ module cva6_icache
 
         .cut_cfg_i         (data_cut_cfg_i[i]),
         .cut_cfg_rsp_o     (data_cut_cfg_rsp_o[i]),
-        .cut_user_cfg_i    (prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT), // No user field for this data RAM
+        // No user field for this data RAM
+        .cut_user_cfg_i    ('{default: prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT}),
         .cut_user_cfg_rsp_o( )
     );
 
